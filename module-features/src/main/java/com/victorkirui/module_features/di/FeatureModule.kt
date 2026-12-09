@@ -64,10 +64,10 @@ backendBaseUrl = "https://remindly-backend-v2.victorkirui-dev.workers.dev"
     }
     viewModel { ItemDetailsViewModel(get(), get(), get(), get(), get(), androidContext()) }
     viewModel { EditItemViewModel(get(), get(), get(), get(), get()) }
-    viewModel { RemindersViewModel(get(), get()) }
-    viewModel { InboxViewModel(get(), get(), get(), get()) }
+    viewModel { RemindersViewModel(get(), get(), androidContext()) }
+    viewModel { InboxViewModel(get(), get(), get(), get(), androidContext()) }
     viewModel { HomeViewModel(get(), get(), get(), get(), androidContext()) }
-    viewModel { CategoryDetailViewModel(get(), get(), get(), get()) }
+    viewModel { CategoryDetailViewModel(get(), get(), get(), get(), androidContext()) }
     viewModel { 
         ProfileViewModel(
             settingsRepository = get(),

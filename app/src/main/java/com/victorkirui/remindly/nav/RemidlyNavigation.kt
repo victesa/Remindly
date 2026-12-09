@@ -48,6 +48,7 @@ import com.victorkirui.core.repository.SubscriptionRepository
 import com.victorkirui.core.repository.SubscriptionTier
 import com.victorkirui.module_features.nav.AppViewModel
 import com.victorkirui.module_features.nav.AppUiState
+import com.victorkirui.remindly.BuildConfig
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,10 +68,16 @@ fun RemindlyNavigation(
     initialSelectedDate: String? = null,
     initialOpenPaywall: Boolean = false,
     windowWidthSizeClass: WindowWidthSizeClass,
-    onIntentHandled: () -> Unit = {}
+    onIntentHandled: () -> Unit = {},
+    debugAuthBypass: Boolean = false
 ) {
     val appViewModel: AppViewModel = org.koin.androidx.compose.koinViewModel()
-    val appUiState by appViewModel.appUiState.collectAsState()
+    val sourceAppUiState by appViewModel.appUiState.collectAsState()
+    val appUiState = if (BuildConfig.DEBUG && debugAuthBypass) {
+        AppUiState.Authenticated("maestro-debug")
+    } else {
+        sourceAppUiState
+    }
 
     val authRepository: AuthRepository = org.koin.compose.koinInject()
     val onboardingRepository: OnboardingRepository = org.koin.compose.koinInject()
@@ -84,11 +91,13 @@ fun RemindlyNavigation(
     val currentRoute = navBackStackEntry?.destination?.route
 
     // Reactive single source of truth for session & auth navigation
-    LaunchedEffect(appUiState) {
-        val dest = navController.currentDestination?.route
+    LaunchedEffect(appUiState, currentRoute) {
+        // The initial auth state can resolve before NavHost installs its graph.
+        // Wait for the start destination so the first navigation cannot race graph setup.
+        val dest = currentRoute ?: return@LaunchedEffect
         when (appUiState) {
             is AppUiState.Authenticated -> {
-                if (dest == "onboarding" || dest == "signIn" || dest == "signUp" || dest == null) {
+                if (dest == "onboarding" || dest == "signIn" || dest == "signUp") {
                     val targetRoute = when {
                         initialItemId != null -> "details/$initialItemId"
                         initialOpenPaywall -> "paywall"

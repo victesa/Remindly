@@ -1,5 +1,6 @@
 package com.victorkirui.module_features.details
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.victorkirui.local.entity.Item
@@ -14,14 +15,20 @@ class CategoryDetailViewModel(
     private val authRepository: AuthRepository,
     private val localRepository: LocalRepository,
     private val subscriptionRepository: com.victorkirui.core.repository.SubscriptionRepository,
-    private val captureApiService: com.victorkirui.remote.CaptureApiService
+    private val captureApiService: com.victorkirui.remote.CaptureApiService,
+    private val context: Context
 ) : ViewModel() {
+
+    private val isMaestroDemoMode: Boolean
+        get() = com.victorkirui.module_features.BuildConfig.DEBUG &&
+            context.getSharedPreferences("remindly_maestro", Context.MODE_PRIVATE)
+                .getBoolean("demo_data_enabled", false)
 
     private val _categoryName = MutableStateFlow("")
     
     val uiState: StateFlow<CategoryDetailUiState> = authRepository.currentUser.flatMapLatest { user ->
         val firebaseUser = user ?: com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
-        val userId = firebaseUser?.uid ?: ""
+        val userId = firebaseUser?.uid ?: if (isMaestroDemoMode) "maestro-debug" else ""
         _categoryName.flatMapLatest { name ->
             when {
                 userId.isEmpty() -> flowOf(CategoryDetailUiState.Idle)

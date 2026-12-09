@@ -11,6 +11,7 @@ import com.victorkirui.core.repository.AuthRepository
 import com.victorkirui.core.repository.SubscriptionRepository
 import com.victorkirui.core.repository.SubscriptionTier
 import com.victorkirui.local.entity.Item
+import com.victorkirui.local.entity.Reminder
 import com.victorkirui.local.repository.LocalRepository
 import com.victorkirui.module_features.capturing.SyncDownWorker
 import com.victorkirui.module_features.capturing.SyncWorker
@@ -34,11 +35,19 @@ class HomeViewModel(
     private val _showProAd = MutableStateFlow(false)
     val showProAd = _showProAd.asStateFlow()
 
+    private val isMaestroDemoMode: Boolean
+        get() = com.victorkirui.module_features.BuildConfig.DEBUG &&
+            context.getSharedPreferences("remindly_maestro", Context.MODE_PRIVATE)
+                .getBoolean("demo_data_enabled", false)
+
     init {
         // Trigger a local sync-up on startup
-        SyncWorker.schedule(context)
+        if (!isMaestroDemoMode) {
+            SyncWorker.schedule(context)
+        }
         
         viewModelScope.launch {
+            if (isMaestroDemoMode) seedMaestroDemoContent()
             val tier = subscriptionRepository.subscriptionTier.first()
             if (tier == SubscriptionTier.PREMIUM) {
                 SyncDownWorker.schedule(context)
@@ -48,10 +57,80 @@ class HomeViewModel(
                     subscriptionRepository.recordProAdShown()
                 }
             }
-            authRepository.currentUser.value?.uid?.let { userId ->
+            (authRepository.currentUser.value?.uid
+                ?: if (isMaestroDemoMode) "maestro-debug" else null)?.let { userId ->
                 localRepository.deleteExpiredItems(userId)
             }
         }
+    }
+
+    private suspend fun seedMaestroDemoContent() {
+        val userId = "maestro-debug"
+        if (localRepository.getAllItemsSyncForUser(userId).isNotEmpty()) return
+
+        val today = LocalDate.now()
+        val now = java.time.Instant.now().toString()
+        val demoItems = listOf(
+            Item(
+                id = "maestro-demo-product-designer",
+                userId = userId,
+                title = "Senior Product Designer",
+                summary = "Design intuitive mobile experiences with the Northstar product team. Portfolio review begins soon.",
+                category = "Jobs",
+                deadline = today.plusDays(8).toString(),
+                eventDate = null,
+                organization = "Northstar Studio",
+                source = "LinkedIn",
+                sourceUrl = "https://www.linkedin.com/jobs/view/maestro-demo",
+                extractedText = "Senior Product Designer. Northstar Studio is looking for a product designer to shape clear, accessible mobile experiences.",
+                checklist = listOf("Update portfolio", "Prepare case study", "Submit application"),
+                createdAt = now,
+                status = "ACTIVE"
+            ),
+            Item(
+                id = "maestro-demo-scholarship",
+                userId = userId,
+                title = "Green Futures Scholarship",
+                summary = "Applications are open for students building practical climate and community solutions.",
+                category = "Scholarships",
+                deadline = today.plusDays(18).toString(),
+                eventDate = null,
+                organization = "Green Futures Foundation",
+                source = "Email",
+                sourceUrl = "https://example.org/green-futures",
+                extractedText = "Green Futures Scholarship. Submit a short proposal and supporting documents by the application deadline.",
+                checklist = listOf("Draft proposal", "Request transcript", "Submit application"),
+                createdAt = java.time.Instant.now().minusSeconds(1800).toString(),
+                status = "ACTIVE"
+            ),
+            Item(
+                id = "maestro-demo-design-meetup",
+                userId = userId,
+                title = "Nairobi Design Meetup",
+                summary = "An evening of product design talks, practical workshops, and community networking.",
+                category = "Events",
+                deadline = null,
+                eventDate = today.toString(),
+                organization = "Nairobi Design Week",
+                source = "Eventbrite",
+                sourceUrl = "https://example.org/nairobi-design-meetup",
+                extractedText = "Nairobi Design Meetup. Join the product design community for talks and networking.",
+                createdAt = java.time.Instant.now().minusSeconds(900).toString(),
+                status = "ACTIVE"
+            )
+        )
+
+        demoItems.forEach { localRepository.saveItem(it) }
+        localRepository.saveReminders(
+            demoItems.map { item ->
+                val date = item.deadline ?: item.eventDate ?: today.plusDays(1).toString()
+                Reminder(
+                    itemId = item.id,
+                    reminderDateTime = "${date}T08:00:00",
+                    type = if (item.category == "Events") "EVENT" else "DEADLINE"
+                )
+            }
+        )
     }
 
     fun dismissProAd() {
@@ -84,7 +163,8 @@ class HomeViewModel(
     private val baseUiState: Flow<HomeUiState> = authRepository.currentUser
         .flatMapLatest { user ->
             val firebaseUser = user ?: com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
-            val userId = firebaseUser?.uid ?: ""
+            val userId = firebaseUser?.uid
+                ?: if (isMaestroDemoMode) "maestro-debug" else ""
             val rawUserName = firebaseUser?.displayName?.trim()
             val emailPrefix = firebaseUser?.email?.substringBefore("@")?.trim()
             val fallbackName = emailPrefix?.split(".", "_", "-")

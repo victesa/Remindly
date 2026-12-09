@@ -1,5 +1,6 @@
 package com.victorkirui.module_features.reminders
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.victorkirui.local.entity.ReminderWithItem
@@ -13,8 +14,14 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 @OptIn(ExperimentalCoroutinesApi::class)
 class RemindersViewModel(
     private val authRepository: AuthRepository,
-    private val localRepository: LocalRepository
+    private val localRepository: LocalRepository,
+    private val context: Context
 ) : ViewModel() {
+
+    private val isMaestroDemoMode: Boolean
+        get() = com.victorkirui.module_features.BuildConfig.DEBUG &&
+            context.getSharedPreferences("remindly_maestro", Context.MODE_PRIVATE)
+                .getBoolean("demo_data_enabled", false)
 
     private val _selectedDate = MutableStateFlow(LocalDate.now())
     val selectedDate = _selectedDate.asStateFlow()
@@ -25,7 +32,7 @@ class RemindersViewModel(
     val uiState: StateFlow<RemindersUiState> = authRepository.currentUser
         .flatMapLatest { user ->
             val firebaseUser = user ?: com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
-            val userId = firebaseUser?.uid ?: ""
+            val userId = firebaseUser?.uid ?: if (isMaestroDemoMode) "maestro-debug" else ""
             if (userId.isEmpty()) {
                 flowOf(RemindersUiState.Success(emptyList(), emptyList(), LocalDate.now(), YearMonth.now(), emptyList(), emptyMap()))
             } else {

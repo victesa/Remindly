@@ -55,31 +55,29 @@ class RemindlyApp : Application() {
 
         analytics.logEvent("app_start")
 
-        // Log Firebase Installation ID (FID) for testing Firebase In-App Messaging campaigns
-        com.google.firebase.installations.FirebaseInstallations.getInstance().id.addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                android.util.Log.i("FIAM_TEST", "Firebase Installation ID (FID) for testing: ${task.result}")
-            }
-        }
-
-        // Log FCM Registration Token for testing push notifications
-        com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                android.util.Log.i("FCM_TOKEN", "FCM Registration Token for testing: ${task.result}")
-            }
-        }
-
-        // Subscribe device to 'all_users' topic for instant campaign delivery
-        com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("all_users")
-            .addOnCompleteListener { task ->
+        if (!BuildConfig.DEBUG) {
+            // Keep Firebase registration and periodic remote work out of offline debug captures.
+            com.google.firebase.installations.FirebaseInstallations.getInstance().id.addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    android.util.Log.d("RemindlyApp", "Successfully subscribed to FCM topic 'all_users'")
+                    android.util.Log.i("FIAM_TEST", "Firebase Installation ID (FID) for testing: ${task.result}")
                 }
             }
 
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    android.util.Log.i("FCM_TOKEN", "FCM Registration Token for testing: ${task.result}")
+                }
+            }
 
-        // Schedule periodic background entitlement revalidation with backend (every 12 hours)
-        com.victorkirui.module_features.subscription.EntitlementRevalidationWorker.schedule(this)
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("all_users")
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        android.util.Log.d("RemindlyApp", "Successfully subscribed to FCM topic 'all_users'")
+                    }
+                }
+
+            com.victorkirui.module_features.subscription.EntitlementRevalidationWorker.schedule(this)
+        }
 
 
         MainScope().launch {

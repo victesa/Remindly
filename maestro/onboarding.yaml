@@ -1,0 +1,20 @@
+appId: com.victorkirui.remindly
+---
+- launchApp:
+    clearState: true
+- takeScreenshot: onboarding_capture
+- tapOn:
+    point: "50%,90%"
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: onboarding_sharing
+- tapOn:
+    point: "50%,90%"
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: onboarding_automation
+- tapOn:
+    point: "50%,90%"
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: onboarding_notifications

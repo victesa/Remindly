@@ -1,5 +1,6 @@
 package com.victorkirui.module_features.inbox
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.victorkirui.local.entity.Item
@@ -14,8 +15,14 @@ class InboxViewModel(
     private val authRepository: AuthRepository,
     private val localRepository: LocalRepository,
     private val subscriptionRepository: com.victorkirui.core.repository.SubscriptionRepository,
-    private val captureApiService: com.victorkirui.remote.CaptureApiService
+    private val captureApiService: com.victorkirui.remote.CaptureApiService,
+    private val context: Context
 ) : ViewModel() {
+
+    private val isMaestroDemoMode: Boolean
+        get() = com.victorkirui.module_features.BuildConfig.DEBUG &&
+            context.getSharedPreferences("remindly_maestro", Context.MODE_PRIVATE)
+                .getBoolean("demo_data_enabled", false)
 
     private val _selectedCategoryId = MutableStateFlow<String?>(null)
     val selectedCategoryId = _selectedCategoryId.asStateFlow()
@@ -26,7 +33,7 @@ class InboxViewModel(
     val uiState: StateFlow<InboxUiState> = authRepository.currentUser
         .flatMapLatest { user ->
             val firebaseUser = user ?: com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
-            val userId = firebaseUser?.uid ?: ""
+            val userId = firebaseUser?.uid ?: if (isMaestroDemoMode) "maestro-debug" else ""
             if (userId.isEmpty()) {
                 flowOf(InboxUiState.Success(emptyList(), emptyList(), null, ""))
             } else {

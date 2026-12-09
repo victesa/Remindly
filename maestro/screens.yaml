@@ -1,0 +1,51 @@
+appId: com.victorkirui.remindly
+---
+- launchApp:
+    clearState: true
+    arguments:
+      maestroAuthBypass: true
+      maestroDemoData: true
+- waitForAnimationToEnd
+- assertVisible: Home
+- takeScreenshot: home_with_content
+- assertVisible: Senior Product Designer
+- tapOn: Calendar
+- waitForAnimationToEnd
+- takeScreenshot: reminders_with_content
+- tapOn: Inbox
+- waitForAnimationToEnd
+- assertVisible: Jobs
+- takeScreenshot: inbox_with_content
+- tapOn: Jobs
+- waitForAnimationToEnd
+- takeScreenshot: category_detail_jobs
+- tapOn: Senior Product Designer
+- waitForAnimationToEnd
+- assertVisible: Senior Product Designer
+- takeScreenshot: item_details_product_designer
+- tapOn: Edit
+- waitForAnimationToEnd
+- takeScreenshot: edit_product_designer
+- tapOn: Back
+- waitForAnimationToEnd
+- tapOn: Back
+- waitForAnimationToEnd
+- tapOn: Back
+- waitForAnimationToEnd
+- tapOn: Profile
+- waitForAnimationToEnd
+- takeScreenshot: profile
+- tapOn: Upgrade
+- waitForAnimationToEnd
+- assertVisible: Choose Your Remindly Plan
+- takeScreenshot: paywall
+- tapOn: Close
+- waitForAnimationToEnd
+- tapOn:
+    point: "81%,84%"
+- waitForAnimationToEnd
+- assertVisible: Capture Anything
+- takeScreenshot: capture_options
+- tapOn: Type or Paste Link
+- waitForAnimationToEnd
+- takeScreenshot: capture_text_entry

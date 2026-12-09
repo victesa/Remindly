@@ -65,6 +65,14 @@ class MainActivity : ComponentActivity() {
         
         handleIntent(intent)
 
+        val maestroAuthBypass = BuildConfig.DEBUG && BuildConfig.MAESTRO_AUTH_BYPASS &&
+            intent.booleanExtraOrString("maestroAuthBypass")
+        val maestroDemoData = BuildConfig.DEBUG && intent.booleanExtraOrString("maestroDemoData")
+        getSharedPreferences("remindly_maestro", MODE_PRIVATE)
+            .edit()
+            .putBoolean("demo_data_enabled", maestroDemoData)
+            .apply()
+
 
         MainScope().launch {
             settingsRepository.preferredReminderTime.collect { preferredTimeStr ->
@@ -116,7 +124,8 @@ class MainActivity : ComponentActivity() {
                             if (pendingOpenCapture) pendingOpenCapture = false
                             if (pendingSelectedDate != null) pendingSelectedDate = null
                             if (pendingOpenPaywall) pendingOpenPaywall = false
-                        }
+                        },
+                        debugAuthBypass = maestroAuthBypass
                     )
                     
                     var showPaywallDirectly by remember { mutableStateOf(false) }
@@ -143,6 +152,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun Intent.booleanExtraOrString(name: String): Boolean = when (val value = extras?.get(name)) {
+        is Boolean -> value
+        is String -> value.equals("true", ignoreCase = true)
+        else -> false
     }
 
     override fun onNewIntent(intent: Intent) {

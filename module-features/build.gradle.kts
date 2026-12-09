@@ -21,6 +21,16 @@ android {
         }
         val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY") ?: ""
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
+        buildConfigField("boolean", "MAESTRO_AUTH_BYPASS", "false")
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField("boolean", "MAESTRO_AUTH_BYPASS", "true")
+        }
+        release {
+            buildConfigField("boolean", "MAESTRO_AUTH_BYPASS", "false")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
