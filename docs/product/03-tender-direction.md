@@ -97,13 +97,25 @@ This works *with* the alert apps instead of against them. Their users still need
 - **Candidates, none checked yet:** BidKit, Bidwise, TenderPrep. Check each on the Play Store, for a .co.ke domain, with KIPI trademark search, and on social handles.
 - **Naming must not block validation.** The test in `04-validation-kit.md` needs no app.
 
-## 5b. Platforms: Android first, a web companion next, no native iOS
+## 5b. Platforms: web app as the workspace, Android as the capture and alert companion, no native iOS
 
-| Platform | Decision | Why |
+*Revised: tracking, the vault and bid preparation are desk work, so the web app is the main product.*
+
+| Platform | Role | Why |
 |---|---|---|
-| **Android app** | **Keep as the main app** | ~93–95% of Kenyan mobile web traffic is Android (StatCounter, mid/late 2026). It already exists. It does the things a web app does poorly: share-sheet capture, camera, reliable exact alarms. |
-| **Web app** | **Build next, as a companion** (after validation passes) | Bid paperwork happens on laptops (PDF forms, printing, typing). StatCounter's 2026 readings for Kenya are inconsistent, but most put desktop at ~60–70% of web traffic. Consultants handling several clients need a big screen. A web app also covers iPhone users, with no Apple account needed. It uses the same Firebase backend. |
-| **Native iOS** | **Not now** | iOS is ~5–7% of Kenyan mobile. Native iOS needs a Mac, a $99/yr Apple developer account and new skills. Later options if data demands it: Kotlin/Compose Multiplatform (reuses the Kotlin code), or rely on the web app. |
+| **Web app** | **Main workspace.** Bid pipeline, tender detail and checklist, document vault, prep plan, team/client views (later), billing. | Bid paperwork happens on laptops: PDF forms, printing, comparing documents. StatCounter's 2026 readings for Kenya are inconsistent, but most put desktop at ~60–70% of web traffic. Consultants with several clients need a big screen. Works for iPhone users too, with no Apple account. |
+| **Android app** | **Capture and alerts.** Share a tender from WhatsApp, TenderSoko or a PDF, photograph a newspaper, get reminders with Done/Snooze, see quick status. | ~93–95% of Kenyan mobile web traffic is Android (StatCounter, 2026). Tenders are *found* on phones (WhatsApp, Facebook, newspapers). Share-sheet capture, camera and reliable alarms are things the web does poorly. The app already exists. |
+| **Native iOS** | **Not now** | iOS is ~5–7% of Kenyan mobile. iPhone users get the web app (upload or paste; no share-sheet capture; push only after adding it to the home screen). |
+
+Same account and data on both: Firebase Auth plus the existing backend (`endpoints.md`). A tender captured on the phone appears on the laptop.
+
+**The web app has the bigger screen but a weaker channel for reminders.** A browser closed on a laptop can't remind anyone. Reminders that cause action need a channel that reaches the phone: the Android app, plus email and, later, WhatsApp or SMS for web-only users.
+
+**Tech choice for the web app:**
+- **Recommended:** a mainstream web stack (React or Next.js + Firebase JS SDK + the existing API). It has the largest ecosystem for PDF viewing, tables and file upload, the most examples and help, and is the easiest to hire for later.
+- **Alternative:** Compose Multiplatform for Web (Kotlin/Wasm). It reuses Kotlin skills, but the ecosystem for PDFs and document-heavy UI is smaller and it is less mature.
+
+**Order:** validation (no app) → web app v1 (pipeline, tender upload and extraction, vault, plan) plus small Android changes so capture syncs to it → improve Android capture and alerts → iOS only if users ask for it and pay.
 
 **What the web app can't do on iPhone:**
 - It can't receive shares from other apps (no Web Share Target support on iOS).
@@ -111,9 +123,7 @@ This works *with* the alert apps instead of against them. Their users still need
 
 So on iPhone the web app is "upload or paste the tender, then check your pipeline," not instant capture. That's acceptable for a minority platform.
 
-**Order:** validation (no app) → Android v1 → web companion with the vault, pipeline and tender upload → iOS only if users ask for it and pay.
-
-The interview script (`04-validation-kit.md`, Q3b) asks where bid work happens and which phone people use. If most say laptop, bring the web app forward.
+The interview script (`04-validation-kit.md`, Q3b) asks where bid work happens and which phone people use. It also tests a counter-risk: many small business owners in Kenya run everything from their phone. If most interviewees never use a laptop, swap the roles and make Android the main product again.
 
 ## 6. Pricing hypothesis (test before building)
 
