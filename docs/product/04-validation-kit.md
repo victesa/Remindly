@@ -46,6 +46,7 @@ Rules (from *The Mom Test*): ask about **past behaviour**, not opinions about th
 1. How often do you bid on tenders? How many did you submit in the last 3 months?
 2. Where do you find them? (TenderSoko, newspapers, tenders.go.ke, AGPO, contacts…)
 3. Who prepares the bids? Do you use a consultant?
+3b. Where do you do the bid work: on your phone, on a laptop or desktop, or at a cyber café? What phone do you use (Android or iPhone)?
 
 **The last bid** (the most important part; get the details)
 4. Tell me about the last tender you submitted. Walk me through it, from finding it to submitting.
@@ -101,8 +102,8 @@ When someone sends a tender:
 
 Keep one row per contact (Google Sheet):
 
-| Date | Name / business | Segment (consultant / AGPO / SME / large) | Source (group, walk-in, referral) | Tenders sent | Tracking method today | Missed or disqualified in last 12 months? (Y/N + quote) | Doc-expiry pain? (Y/N + quote) | Pays for tender help today? (what, KES) | Price shown | Response to price (pre-paid / committed / maybe / no) | Referrals given | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Date | Name / business | Segment (consultant / AGPO / SME / large) | Device for bid work (phone / laptop / café) + phone OS | Source (group, walk-in, referral) | Tenders sent | Tracking method today | Missed or disqualified in last 12 months? (Y/N + quote) | Doc-expiry pain? (Y/N + quote) | Pays for tender help today? (what, KES) | Price shown | Response to price (pre-paid / committed / maybe / no) | Referrals given | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## 6. Decision at the end of week 2
 

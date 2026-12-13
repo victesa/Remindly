@@ -97,6 +97,24 @@ This works *with* the alert apps instead of against them. Their users still need
 - **Candidates, none checked yet:** BidKit, Bidwise, TenderPrep. Check each on the Play Store, for a .co.ke domain, with KIPI trademark search, and on social handles.
 - **Naming must not block validation.** The test in `04-validation-kit.md` needs no app.
 
+## 5b. Platforms: Android first, a web companion next, no native iOS
+
+| Platform | Decision | Why |
+|---|---|---|
+| **Android app** | **Keep as the main app** | ~93–95% of Kenyan mobile web traffic is Android (StatCounter, mid/late 2026). It already exists. It does the things a web app does poorly: share-sheet capture, camera, reliable exact alarms. |
+| **Web app** | **Build next, as a companion** (after validation passes) | Bid paperwork happens on laptops (PDF forms, printing, typing). StatCounter's 2026 readings for Kenya are inconsistent, but most put desktop at ~60–70% of web traffic. Consultants handling several clients need a big screen. A web app also covers iPhone users, with no Apple account needed. It uses the same Firebase backend. |
+| **Native iOS** | **Not now** | iOS is ~5–7% of Kenyan mobile. Native iOS needs a Mac, a $99/yr Apple developer account and new skills. Later options if data demands it: Kotlin/Compose Multiplatform (reuses the Kotlin code), or rely on the web app. |
+
+**What the web app can't do on iPhone:**
+- It can't receive shares from other apps (no Web Share Target support on iOS).
+- Push notifications only work once the user adds the web app to their home screen (iOS 16.4+), and there's no install prompt.
+
+So on iPhone the web app is "upload or paste the tender, then check your pipeline," not instant capture. That's acceptable for a minority platform.
+
+**Order:** validation (no app) → Android v1 → web companion with the vault, pipeline and tender upload → iOS only if users ask for it and pay.
+
+The interview script (`04-validation-kit.md`, Q3b) asks where bid work happens and which phone people use. If most say laptop, bring the web app forward.
+
 ## 6. Pricing hypothesis (test before building)
 
 | Plan | Price (test) | Includes |
