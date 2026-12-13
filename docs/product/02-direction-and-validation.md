@@ -1,6 +1,8 @@
 # Remindly — Direction, Target & Stop/Continue Rules
 
-*Follows `01-product-audit-and-research.md`. December 2026. Status: proposal.*
+*Follows `01-product-audit-and-research.md`. December 2026.*
+
+> **Superseded:** the target user (students/graduates), positioning, scope and stop rules in this document are replaced by `03-tender-direction.md` and `04-validation-kit.md`. §1 (the planning and follow-through research) still applies.
 
 ## 1. The core problem, restated
 
